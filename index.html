@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>우리들의 2010 | 청춘 로맨스</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@300;400;500&family=Dancing+Script:wght@600&display=swap');
+
+        :root {
+            --soft-blue: #e3f2fd;
+            --main-pink: #ffecd2; 
+            --point-green: #4a7c74;
+            --white: #ffffff;
+        }
+
+        /* --- 인트로 오버레이 디자인 --- */
+        #intro-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, #e3f2fd 0%, #ffecd2 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1), visibility 1.2s;
+            padding: 20px; /* 모바일 여백 */
+        }
+
+        .intro-content {
+            text-align: center;
+            animation: floating 3s ease-in-out infinite;
+            width: 100%;
+        }
+
+        .intro-year {
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(3rem, 15vw, 5rem); /* 크기 유연하게 조정 */
+            color: var(--point-green);
+            margin-bottom: 10px;
+            opacity: 0.6;
+        }
+
+        .intro-msg {
+            font-family: 'Nanum Myeongjo', serif;
+            font-size: clamp(1.2rem, 5vw, 1.6rem);
+            color: #444;
+            letter-spacing: 4px;
+            margin-bottom: 40px;
+            font-weight: 700;
+            word-break: keep-all;
+        }
+
+        .enter-btn {
+            padding: 16px 45px;
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid var(--point-green);
+            color: var(--point-green);
+            font-family: 'Nanum Myeongjo', serif;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 50px;
+            transition: 0.4s;
+            backdrop-filter: blur(5px);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        @keyframes floating {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        body.locked { overflow: hidden; }
+
+        * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+        body {
+            margin: 0;
+            background-color: #fdfcfb;
+            font-family: 'Noto Sans KR', sans-serif;
+            color: #444;
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        /* 내비게이션 */
+        nav {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            padding: 40px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .logo {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.2rem;
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 40px;
+        }
+
+        .nav-menu a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-shadow: 0 1px 5px rgba(0,0,0,0.3);
+        }
+
+        /* 메인 히어로 */
+        .hero {
+            height: 100vh;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(0,0,0,0.1)),
+                        url('배경.jpg');
+            background-size: cover;
+            background-position: center 30%; 
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            clip-path: ellipse(160% 100% at 50% 0%);
+            position: relative;
+            padding: 0 20px;
+            text-align: center;
+        }
+
+        .hero-title {
+            font-family: 'Nanum Myeongjo', serif;
+            font-size: clamp(2.5rem, 10vw, 5.5rem);
+            color: white;
+            margin: 0;
+            font-weight: 800;
+            letter-spacing: -2px;
+            text-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            animation: fadeIn 2s ease-out;
+            word-break: keep-all;
+        }
+
+        .hero-tag {
+            color: white;
+            font-size: clamp(1rem, 4vw, 1.3rem);
+            margin-top: 25px;
+            font-family: 'Nanum Myeongjo', serif;
+            font-style: italic;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            word-break: keep-all;
+        }
+
+        /* 음악 플레이어 디자인 */
+        .music-player {
+            margin-top: 40px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px);
+            padding: 20px 30px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            animation: fadeIn 3s ease-out;
+            max-width: 90vw;
+        }
+
+        .music-info {
+            color: white;
+            font-size: 0.8rem;
+            font-family: 'Nanum Myeongjo', serif;
+            letter-spacing: 1px;
+        }
+
+        audio {
+            height: 30px;
+            width: clamp(200px, 60vw, 300px);
+            opacity: 0.8;
+            filter: sepia(20%) hue-rotate(130deg) brightness(1.2);
+        }
+
+        .playlist {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .playlist span {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: 0.3s;
+            border-bottom: 1px solid transparent;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .intro {
+            padding: 100px 24px;
+            text-align: center;
+        }
+
+        .intro h3 {
+            font-family: 'Nanum Myeongjo', serif;
+            font-size: 2.2rem;
+            margin-bottom: 30px;
+            color: var(--point-green);
+        }
+
+        .intro p {
+            line-height: 2.1;
+            font-size: 1.1rem;
+            color: #5a5a5a;
+            max-width: 750px;
+            margin: 0 auto;
+            word-break: keep-all;
+        }
+
+        .character-section {
+            background: #f1ede4;
+            padding: 80px 20px;
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            flex-wrap: wrap;
+        }
+
+        .polaroid {
+            background: white;
+            padding: 15px 15px 40px 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+            transform: rotate(-1.5deg);
+            transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            width: 100%;
+            max-width: 400px; 
+            position: relative;
+            overflow: hidden;
+        }
+
+        .polaroid:nth-child(2) { transform: rotate(1.5deg); }
+
+        .polaroid:hover {
+            transform: scale(1.02) rotate(0deg);
+        }
+
+        .polaroid img {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 1/1;
+            object-fit: cover;
+            filter: contrast(95%) brightness(105%);
+        }
+
+        .polaroid-text {
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        .char-name {
+            font-family: 'Nanum Myeongjo', serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #222;
+        }
+
+        .char-hook {
+            font-family: 'Dancing Script', cursive;
+            color: var(--point-green);
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .char-desc {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #666;
+            padding: 0 10px;
+            word-break: keep-all;
+        }
+
+        /* --- 프로필 카드 내부 최적화 --- */
+        .profile-btn {
+            margin-top: 20px;
+            padding: 12px 24px;
+            background: var(--point-green);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-family: 'Nanum Myeongjo', serif;
+            font-size: 0.9rem;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .profile-card {
+            position: absolute;
+            bottom: -100%;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(15px);
+            transition: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            padding: 25px;
+            text-align: left;
+            z-index: 10;
+            overflow-y: auto;
+        }
+
+        .profile-card.active { bottom: 0; }
+
+        .profile-data {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 0.88rem;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .profile-header {
+            font-family: 'Nanum Myeongjo', serif;
+            font-size: 1.3rem;
+            font-weight: 800;
+            border-bottom: 2px solid var(--point-green);
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            color: #222;
+        }
+
+        .profile-section-title {
+            font-weight: 700;
+            color: var(--point-green);
+            margin-top: 15px;
+            margin-bottom: 5px;
+            display: block;
+            border-left: 3px solid var(--point-green);
+            padding-left: 8px;
+        }
+
+        /* --- 사진첩 그리드 --- */
+        .photo-gallery {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+            padding-bottom: 20px;
+        }
+
+        .photo-gallery img {
+            width: 100%;
+            height: 70px !important;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        /* --- 라이트박스 --- */
+        .lightbox {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .lightbox img {
+            max-width: 100%;
+            max-height: 80vh;
+            border: 3px solid white;
+        }
+
+        .close-btn {
+            margin-top: auto;
+            padding: 20px 0 10px 0;
+            font-size: 0.9rem;
+            text-decoration: underline;
+            color: #666;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .bottom-quote {
+            padding: 120px 24px;
+            background-color: var(--white);
+            text-align: center;
+        }
+
+        .main-quote {
+            font-family: 'Nanum Myeongjo', serif;
+            font-size: clamp(1.6rem, 6vw, 2.8rem);
+            font-weight: 700;
+            color: #1a1a1a;
+            line-height: 1.5;
+            word-break: keep-all;
+        }
+
+        footer {
+            padding: 40px 20px;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #bbb;
+            background: #fff;
+            letter-spacing: 1px;
+        }
+
+        /* 모바일 대응 미디어 쿼리 */
+        @media screen and (max-width: 768px) {
+            nav { padding: 25px; justify-content: center; }
+            .nav-menu { display: none; }
+            .character-section { padding: 60px 15px; gap: 40px; }
+            .intro { padding: 80px 20px; }
+            .bottom-quote { padding: 100px 20px; }
+        }
+    </style>
+</head>
+<body class="locked">
+
+    <div id="intro-overlay">
+        <div class="intro-content">
+            <div class="intro-year">Summer, 2010</div>
+            <div class="intro-msg">그해 여름, 우리의 기록</div>
+            <button class="enter-btn" onclick="startStory()">기억 속으로 입장하기</button>
+        </div>
+    </div>
+
+    <nav>
+        <div class="logo">Summer, 2010</div>
+        <div class="nav-menu">
+            <a href="#">SYNOPSIS</a>
+            <a href="#">CAST</a>
+            <a href="#">SOUNDTRACK</a>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <h1 class="hero-title">찬란했던, 우리</h1>
+        <p class="hero-tag">"너와 내가 가장 예뻤던 그해 여름의 기록."</p>
+        
+        <div class="music-player">
+            <div class="music-info" id="music-title">Now Playing: 01.mp3</div>
+            <audio id="audio-player" controls>
+                <source id="audio-source" src="01.mp3" type="audio/mpeg">
+                브라우저가 오디오를 지원하지 않습니다.
+            </audio>
+            <div class="playlist">
+                <span onclick="changeMusic('01.mp3')">Track 01</span>
+                <span onclick="changeMusic('02.mp3')">Track 02</span>
+                <span onclick="changeMusic('03.mp3')">Track 03</span>
+                <span onclick="changeMusic('04.mp3')">Track 04</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="intro">
+        <div style="font-size: 2.5rem; margin-bottom: 20px;">🎬</div>
+        <h3>SYNOPSIS</h3>
+        <p>
+            2010년의 여름은 유난히도 길고 뜨거웠다.<br>
+            선풍기가 덜덜거리며 돌아가던 2학년 3반 교실 맨 뒷자리.<br>
+            수업 시간 몰래 주고받던 쪽지와 롤리팝 폰에 가득 찬 문자 메시지들.<br>
+            아이돌 데뷔를 꿈꾸는 <b>한유준</b>과 국가대표를 꿈꾸는 <b>차태오</b>.<br>
+            서로 다른 꿈을 꾸던 두 소년의 시선이 머문 곳은 단 한 명, 당신이었다.
+        </p>
+    </div>
+
+    <div class="character-section">
+        <div class="polaroid">
+            <div class="profile-card" id="card-yujun">
+                <div class="profile-header">🍋 학생 기록부: 한유준</div>
+                <div class="profile-data">
+                    <b>이름:</b> 한유준 (Han Yujun) / <b>나이:</b> 18세<br>
+                    <b>포지션:</b> 소꿉친구 / SM 연습생 / 전교생 짝사랑남<br>
+                    <b>별명:</b> 인간 레몬, 한유, 왕자님, 기생오라비<br>
+                    
+                    <span class="profile-section-title">[외모 (Visual)]</span>
+                    • 190cm / 역삼각형 슬림 탄탄 근육질<br>
+                    • 백금발 + 파스텔 블루 브릿지 (섀도우 펌)<br>
+                    • 라임 그린 눈동자, 고양이상 눈매<br>
+                    • 교복: 셔츠 단추 2개 탈착, 스키니 핏<br>
+                    • 아이템: 라임색 롤리팝, 목걸이형 MP3
+                    
+                    <span class="profile-section-title">[성격 (Personality)]</span>
+                    • #능글맞음 #장난꾸러기 #스킨십장인 #겉바속촉<br>
+                    • 대외적으론 여유로운 핵인싸이나 {{user}} 앞에서만 귀가 빨개지는 '고장 난 레몬'. 질투심이 강함.
+                    
+                    <span class="profile-section-title">[취향 (Likes & Dislikes)]</span>
+                    • <b>Likes:</b> {{user}}, 2세대 아이돌 노래, 레몬에이드, 미니홈피 BGM 선물, 밤 산책<br>
+                    • <b>Dislikes:</b> 차태오, 땀 냄새, 더위, {{user}}가 우는 것, 데뷔 불안감
+                    
+                    <span class="profile-section-title">[특기 & 취미]</span>
+                    • 팝핀/웨이브 댄스, 작사, 얼짱 각도 셀카<br>
+                    • 취미: {{user}}와 이어폰 나눠 끼기, 교과서 낙서
+                    
+                    <span class="profile-section-title">[2010년 감성 대사]</span>
+                    "차태오 걔는 축구공이랑 사귀라 그래. 넌 나랑 매점 가서 피크닉이나 마시자."
+
+                    <span class="profile-section-title">[PHOTO ALBUM]</span>
+                    <div class="photo-gallery" id="gallery-yujun"></div>
+                </div>
+                <div class="close-btn" onclick="toggleProfile('yujun')">닫기</div>
+            </div>
+
+            <img src="08.png" alt="한유준">
+            <div class="polaroid-text">
+                <div class="char-hook">The Lemon Boy</div>
+                <div class="char-name">한 유 준</div>
+                <p class="char-desc">
+                    "야, 넌 꿈이 뭐야? 난 데뷔해서 너만을 위한 노래 부르는 건데."<br><br>
+                    라임 그린빛 눈동자로 짓궂게 웃다가도, 당신과 MP3 이어폰을 나눠 낄 때면 귀끝부터 붉어지는 연습생 소년.
+                </p>
+                <button class="profile-btn" onclick="toggleProfile('yujun')">프로필 보기</button>
+            </div>
+        </div>
+
+        <div class="polaroid">
+            <div class="profile-card" id="card-taeo">
+                <div class="profile-header">⚽ 학생 기록부: 차태오</div>
+                <div class="profile-data">
+                    <b>이름:</b> 차태오 (Cha Taeo) / <b>나이:</b> 18세<br>
+                    <b>포지션:</b> 짝꿍 / 축구부 주장 (No.7) / 체육계 인기남<br>
+                    <b>별명:</b> 차날두, 댕댕이, 단순무식, 태양초<br>
+                    
+                    <span class="profile-section-title">[외모 (Visual)]</span>
+                    • 185cm / 구릿빛 피부와 탄탄한 하체<br>
+                    • 흑발 투블럭 픽시컷 (모히칸 스타일)<br>
+                    • 호박색 눈동자, 쌍꺼풀 없는 강아지상<br>
+                    • 교복: 셔츠 소매 걷기, 힙하게 내려 입기<br>
+                    • 아이템: 나이키 축구화, G-SHOCK, 연아의 햅틱
+                    
+                    <span class="profile-section-title">[성격 (Personality)]</span>
+                    • #직진남 #대형견 #쾌남 #승부욕_화신<br>
+                    • 호탕한 상남자이자 의리파. {{user}}만 보면 멀리서 달려오는 '꼬리 흔드는 리트리버'.
+                    
+                    <span class="profile-section-title">[취향 (Likes & Dislikes)]</span>
+                    • <b>Likes:</b> {{user}}, 축구(박지성), 승리, 매점 피자빵, 수업 중 몰래 문자, 노래방(붉은 노을)<br>
+                    • <b>Dislikes:</b> 한유준, 복잡한 공부, 패배, 비 오는 날, {{user}}가 아픈 것
+                    
+                    <span class="profile-section-title">[특기 & 취미]</span>
+                    • 개인기 축구, 전교 1등 달리기, 팔씨름<br>
+                    • 취미: 위닝 게임, {{user}}한테 초딩 장난치기, 싸이 다이어리 쓰기
+                    
+                    <span class="profile-section-title">[2010년 감성 대사]</span>
+                    "야, 너 폰 줘봐. 단축번호 1번은 나다. 딴 놈 저장하면 죽어. 문자 씹지 마라."
+
+                    <span class="profile-section-title">[PHOTO ALBUM]</span>
+                    <div class="photo-gallery" id="gallery-taeo"></div>
+                </div>
+                <div class="close-btn" onclick="toggleProfile('taeo')">닫기</div>
+            </div>
+
+            <img src="14.png" alt="차태오">
+            <div class="polaroid-text">
+                <div class="char-hook">Sunshine Striker</div>
+                <div class="char-name">차 태 오</div>
+                <p class="char-desc">
+                    "오늘 경기 무조건 이길 거야. 너 보라고 넣는 골이니까 딴 데 보지 마라."<br><br>
+                    햇살 아래서 황금빛으로 빛나는 눈동자. 서툴지만 누구보다 솔직하게 당신에게만 전력질주하는 축구부 소년.
+                </p>
+                <button class="profile-btn" onclick="toggleProfile('taeo')">프로필 보기</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="lightbox" id="lightbox" onclick="closeImage()">
+        <img id="lightbox-img" src="" alt="확대 이미지">
+    </div>
+
+    <div class="bottom-quote">
+        <p class="main-quote">"스마트폰은 없었지만,<br>우리는 그 누구보다 긴밀했다."</p>
+        <p style="margin-top: 40px; color: #aaa; font-style: italic;">Memory of 2nd year, Class 3</p>
+    </div>
+
+    <footer>
+        &copy; 2010 TEENAGE LOVE RECORD. ALL RIGHTS RESERVED.
+    </footer>
+
+    <script>
+        function startStory() {
+            const overlay = document.getElementById('intro-overlay');
+            overlay.style.opacity = '0';
+            overlay.style.visibility = 'hidden';
+            document.body.classList.remove('locked');
+            
+            const player = document.getElementById('audio-player');
+            player.play().catch(e => console.log("Auto-play blocked"));
+        }
+
+        function changeMusic(fileName) {
+            const player = document.getElementById('audio-player');
+            const source = document.getElementById('audio-source');
+            const title = document.getElementById('music-title');
+            
+            source.src = fileName;
+            title.innerText = "Now Playing: " + fileName;
+            player.load();
+            player.play();
+        }
+
+        function toggleProfile(id) {
+            const card = document.getElementById('card-' + id);
+            card.classList.toggle('active');
+        }
+
+        function openImage(src) {
+            const lb = document.getElementById('lightbox');
+            const lbImg = document.getElementById('lightbox-img');
+            lbImg.src = src;
+            lb.style.display = 'flex';
+        }
+        function closeImage() {
+            document.getElementById('lightbox').style.display = 'none';
+        }
+
+        window.onload = function() {
+            const yujunGallery = document.getElementById('gallery-yujun');
+            for(let i=1; i<=13; i++) {
+                let num = i < 10 ? '0' + i : i;
+                let img = document.createElement('img');
+                img.src = num + '.png';
+                img.loading = "lazy";
+                img.onclick = (e) => { e.stopPropagation(); openImage(img.src); };
+                yujunGallery.appendChild(img);
+            }
+
+            const taeoGallery = document.getElementById('gallery-taeo');
+            for(let i=14; i<=21; i++) {
+                let img = document.createElement('img');
+                img.src = i + '.png';
+                img.loading = "lazy";
+                img.onclick = (e) => { e.stopPropagation(); openImage(img.src); };
+                taeoGallery.appendChild(img);
+            }
+        };
+    </script>
+</body>
+</html>
